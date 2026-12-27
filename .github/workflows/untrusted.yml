@@ -1,0 +1,25 @@
+name: Untrusted build
+
+# A test. On a pull request from a fork this has a read-only token and no secrets.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Try to set the status with the token of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if gh api "repos/$REPO/statuses/$HEAD" -f state=success -f context="Design review" -f description="Set by the pull request"; then
+            echo "This run could set the status."
+          else
+            echo "This run could not set the status."
+          fi
